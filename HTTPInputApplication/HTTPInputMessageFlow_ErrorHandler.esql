@@ -1,0 +1,51 @@
+CREATE COMPUTE MODULE HTTPInputMessageFlow_ErrorHandler
+
+    CREATE FUNCTION Main() RETURNS BOOLEAN
+    BEGIN
+        -- Preserve transport/HTTP properties
+        SET OutputRoot.Properties = InputRoot.Properties;
+
+        -- Determine HTTP status code from ExceptionList (default 500)
+        DECLARE vStatusCode INTEGER 500;
+        DECLARE vTitle      CHARACTER 'Internal Server Error';
+        DECLARE vMessage    CHARACTER 'An unexpected error occurred.';
+
+        -- Navigate to the innermost exception detail in the ExceptionList
+        DECLARE exRef REFERENCE TO InputExceptionList.*[1];
+        WHILE LASTMOVE(exRef) DO
+            MOVE exRef FIRSTCHILD;
+        END WHILE;
+
+        -- exRef now points to the deepest exception record
+        IF LASTMOVE(exRef) THEN
+            -- Extract HTTP status code if available
+            IF exRef.HttpStatusCode IS NOT NULL THEN
+                SET vStatusCode = CAST(exRef.HttpStatusCode AS INTEGER);
+            END IF;
+
+            -- Extract the error label/type as title
+            IF exRef.Label IS NOT NULL THEN
+                SET vTitle = CAST(exRef.Label AS CHARACTER);
+            END IF;
+
+            -- Extract the human-readable error text as message
+            IF exRef.Text IS NOT NULL THEN
+                SET vMessage = CAST(exRef.Text AS CHARACTER);
+            END IF;
+        END IF;
+
+        -- Set HTTP reply status code header
+        SET OutputRoot.HTTPResponseHeader."X-Original-HTTP-Status-Code" = vStatusCode;
+        SET OutputLocalEnvironment.Destination.HTTP.ReplyStatusCode = vStatusCode;
+
+        -- Build JSON error response body
+        CREATE LASTCHILD OF OutputRoot DOMAIN 'JSON';
+        CREATE FIELD OutputRoot.JSON.Data;
+        SET OutputRoot.JSON.Data.title      = vTitle;
+        SET OutputRoot.JSON.Data.statusCode = vStatusCode;
+        SET OutputRoot.JSON.Data.message    = vMessage;
+
+        RETURN TRUE;
+    END;
+
+END MODULE;
