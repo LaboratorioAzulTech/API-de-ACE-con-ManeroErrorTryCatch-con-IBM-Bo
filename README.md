@@ -119,7 +119,7 @@ Mediante la incorporación de nodos TryCatch, los desarrolladores pueden impleme
 - **IBM App Connect Toolkit:** Project review, compilation, and deployment.
 - **Integration Server:** Runtime environment for the integration application.
 - **Postman:** API testing, when applicable.
-
+---
 - **IBM Bob:** Entorno de desarrollo asistido por inteligencia artificial.
 - **IBM App Connect Enterprise:** Plataforma de integración empresarial.
 - **Nodos TryCatch:** Mecanismo de manejo de excepciones dentro de los flujos ACE.
