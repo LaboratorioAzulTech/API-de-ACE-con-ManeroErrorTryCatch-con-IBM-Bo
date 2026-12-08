@@ -74,6 +74,8 @@ La demostración contempla los siguientes pasos:
 8. Deploy the updated application to an Integration Server.
 9. Execute tests to validate normal processing and exception handling.
 
+----
+
 1. Abrir el proyecto ACE existente en el workspace compartido.
 2. Proporcionar a IBM Bob las instrucciones y los requerimientos de manejo de errores.
 3. Solicitar a Bob que analice el flujo de integración y su comportamiento actual ante excepciones.
